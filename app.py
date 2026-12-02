@@ -109,5 +109,9 @@ def create_deck():
 
     return render_template("create_deck.html")
 
+@app.route("/edit")
+def edit_page():
+    return render_template("edit_deck.html")
+
 if __name__ == "__main__":
     app.run(debug=True)
