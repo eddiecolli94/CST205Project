@@ -36,7 +36,6 @@ label {
     font-weight: 600;
     color: #504363;
 }
-
 .flashcard {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -51,6 +50,37 @@ label {
     grid-column: 1 / -1;
     font-size: 20px;
     margin: 0 0 8px;
+}
+
+
+.flashcard label[for^="question"] {
+grid-column: 1;
+grid-row: 2;
+}
+
+.flashcard textarea[name="question"] {
+grid-column: 1;
+grid-row: 3;
+}
+
+.flashcard label[for^="image"] {
+grid-column: 2;
+grid-row: 2;
+}
+
+.flashcard input[name="image"] {
+grid-column: 2;
+grid-row: 3;
+}
+
+.flashcard label[for^="answer"] {
+grid-column: 1 / -1;
+grid-row: 4;
+}
+
+.flashcard textarea[name="answer"] {
+grid-column: 1 / -1;
+grid-row: 5;
 }
 
 label[for="question"] {
@@ -178,6 +208,20 @@ button[type="submit"]:hover {
     }
 
     .flashcard > * {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .flashcard {
+        grid-template-columns: 1fr;
+    }
+
+    .flashcard > h2,
+    .flashcard > label[for],
+    .flashcard > textarea[name],
+    .flashcard > input[name] {
         grid-column: 1;
         grid-row: auto;
     }
