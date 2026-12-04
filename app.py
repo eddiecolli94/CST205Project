@@ -1,7 +1,9 @@
 from flask import Flask, render_template, request
+from werkzeug.utils import secure_filename
 import sqlite3
 import os
 import uuid
+
 
 decks_db = "decks.db"
 connection = sqlite3.connect(decks_db)
@@ -48,64 +50,101 @@ def home_page():
 @app.route("/create", methods=["GET", "POST"])
 def create_deck():
     if request.method == "POST":
-        # connect to database
+
+        # Get information from the form
+        deck_title = request.form.get("deck-title")
+        questions = request.form.getlist("question")
+        answers = request.form.getlist("answer")
+        uploaded_images = request.files.getlist("image")
+
+        # Make sure the flashcard fields match
+        if not questions or not (
+            len(questions) == len(answers) == len(uploaded_images)
+        ):
+            return "Invalid flashcard data", 400
+
+        if not deck_title or not deck_title.strip():
+            return "Deck title is required", 400
+
+        # Connect to the database
         connection = sqlite3.connect(decks_db)
         connection.execute("PRAGMA foreign_keys = ON")
         cursor = connection.cursor()
 
-        # get info from form in create_deck.html
-        deck_title = request.form.get("deck-title")
-        question = request.form.get("question")
-        answer = request.form.get("answer")
-        uploaded_image = request.files.get("image")
-
-        image = None
-
-        if uploaded_image and uploaded_image.filename:
-            folder = "static/uploads"
-            filename = uploaded_image.filename
-            
-            path = os.path.join(folder, filename)
-
-            uploaded_image.save(path)
-
-            print("Image saved to: ", path)
-        else:
-            print("No image uploaded")
-
+        # Check if the deck title already exists
         cursor.execute("""
-                INSERT INTO Decks (title)
-                VALUES (?)
+            SELECT deck_id FROM Decks
+            WHERE title = ?
         """, (deck_title,))
 
-        # gives us id of last row inserted
-        new_deck_id = cursor.lastrowid
+        existing_deck = cursor.fetchone()
 
-        print("Image value:", image)
-        print("Image type:", type(image))
+        if existing_deck:
+            connection.close()
 
-        cursor.execute("""
-                INSERT INTO Flashcards (deck_id, question, answer, image)
-                VALUES(?,?,?,?)
-        """, (new_deck_id, question, answer, image))
+            return render_template(
+                "create_deck.html",
+                error="A deck with this title already exists. Please choose a unique title.",
+                deck_title=deck_title
+            ), 400
 
-        connection.commit()
+        saved_paths = []
 
-        # SEE ALL TABLES
-        print("DECKS table:")
-        cursor.execute("SELECT * FROM Decks")
-        for deck in cursor.fetchall():
-            print(deck)
+        try:
+            # Create the deck
+            cursor.execute("""
+                INSERT INTO Decks (title)
+                VALUES (?)
+            """, (deck_title,))
 
-        # print  flashcards table
-        print("FLASHCARD table:")
-        cursor.execute("Select * FROM Flashcards")
-        for card in cursor.fetchall():
-            print(card)
+            new_deck_id = cursor.lastrowid
 
-        connection.close()
+            # Loop through each flashcard
+            for question, answer, uploaded_image in zip(
+                questions, answers, uploaded_images
+            ):
 
-        
+                image = None
+
+                # Save image if one was uploaded
+                if uploaded_image and uploaded_image.filename:
+
+                    folder = "static/uploads"
+
+                    filename = (
+                        str(uuid.uuid4()) + "_" +
+                        secure_filename(uploaded_image.filename)
+                    )
+
+                    path = os.path.join(folder, filename)
+
+                    saved_paths.append(path)
+                    uploaded_image.save(path)
+
+                    image = filename
+
+                # Insert flashcard into database
+                cursor.execute("""
+                    INSERT INTO Flashcards
+                    (deck_id, question, answer, image)
+                    VALUES (?, ?, ?, ?)
+                """, (new_deck_id, question, answer, image))
+
+            # Save all database changes
+            connection.commit()
+
+        except Exception:
+            connection.rollback()
+
+            # Remove uploaded files if saving fails
+            for path in saved_paths:
+                if os.path.exists(path):
+                    os.remove(path)
+
+            raise
+
+        finally:
+            connection.close()
 
     return render_template("create_deck.html")
 

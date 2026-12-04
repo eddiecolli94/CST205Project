@@ -12,9 +12,18 @@
         <h1>Create New Deck</h1>
 
         <form method="POST" enctype="multipart/form-data">
-            <label for="deck-title">Deck Title</label>
-            <input type = "text" id="deck-title" name = "deck-title" placeholder="Enter deck title" required>
+           <label for="deck-title">Deck Title</label>
 
+            <input type="text"
+                id="deck-title"
+                name="deck-title"
+                placeholder="Enter deck title"
+                value="{{ deck_title | default('') }}"
+                required>
+
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
             <section class="flashcard">
                 <h2>Flashcard 1</h2>
 
