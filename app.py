@@ -109,5 +109,20 @@ def create_deck():
 
     return render_template("create_deck.html")
 
+@app.route("/quiz", methods=["GET"])
+def quiz_page():
+    connection = sqlite3.connect(decks_db)
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT question, answer, image
+        FROM Flashcards
+    """)
+
+    cards = cursor.fetchall()
+    connection.close()
+
+    return render_template("quiz.html", cards=cards)
+
 if __name__ == "__main__":
     app.run(debug=True)
