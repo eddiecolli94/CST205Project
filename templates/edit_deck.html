@@ -5,56 +5,89 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Deck</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='create_deck.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='create_deck.css') }}">
 </head>
 <body>
     <main class="container">
         <h1>Edit Deck</h1>
 
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
+
             <label for="deck-title">Deck Title</label>
+
             <input
                 type="text"
                 id="deck-title"
                 name="deck-title"
-                placeholder="Enter deck title"
+                value="{{ deck_title }}"
                 required
             >
 
-            <section class="flashcard">
-                <h2>Flashcard 1</h2>
+            {% for card in cards %}
+                <section class="flashcard">
+                    <h2>Flashcard {{ loop.index }}</h2>
 
-                <label for="question">Question</label>
-                <textarea
-                    id="question"
-                    name="question"
-                    required
-                ></textarea>
+                    <input
+                        type="hidden"
+                        name="flashcard_id"
+                        value="{{ card[0] }}"
+                    >
 
-                <label for="answer">Answer</label>
-                <textarea
-                    id="answer"
-                    name="answer"
-                    required
-                ></textarea>
+                    <label for="question-{{ card[0] }}">
+                        Question
+                    </label>
 
-                <label for="image">Change Image (Optional)</label>
-                <input
-                    type="file"
-                    id="image"
-                    name="image"
-                    accept="image/*"
-                >
-            </section>
+                    <textarea
+                        id="question-{{ card[0] }}"
+                        name="question"
+                        required
+                    >{{ card[1] }}</textarea>
+
+                    <label for="image-{{ card[0] }}">
+                        Change Image (Optional)
+                    </label>
+
+                    <input
+                        type="file"
+                        id="image-{{ card[0] }}"
+                        name="image"
+                        accept="image/*"
+                    >
+
+                    <label for="answer-{{ card[0] }}">
+                        Answer
+                    </label>
+
+                    <textarea
+                        id="answer-{{ card[0] }}"
+                        name="answer"
+                        required
+                    >{{ card[2] }}</textarea>
+
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="delete_card"
+                            value="{{ card[0] }}"
+                        >
+                        Delete this flashcard
+                    </label>
+                </section>
+            {% endfor %}
 
             <button type="submit">Save Changes</button>
         </form>
 
-        <form method="POST">
-            <button type="submit">Delete Deck</button>
+        <form
+            method="POST"
+            action="{{ url_for('delete_deck', deck_id=deck_id) }}"
+            onsubmit="return confirm('Delete this entire deck?');"
+        >
+            <button type="submit">Delete Entire Deck</button>
         </form>
 
-        <a href="/">Cancel</a>
+        <a href="{{ url_for('home_page') }}">Cancel</a>
     </main>
 </body>
 </html>
