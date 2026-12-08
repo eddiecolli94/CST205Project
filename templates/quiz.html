@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Mode</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            text-align: center;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        img {
+            max-width: 300px;
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+        }
+
+        .correct {
+            background: green;
+            color: white;
+            border: none;
+        }
+
+        .incorrect {
+            background: red;
+            color: white;
+            border: none;
+        }
+
+        #answer-area {
+            display: none;
+        }
+
+        #results {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Quiz Mode</h1>
+
+{% if cards %}
+
+<div class="card">
+    <h2 id="question"></h2>
+
+    <img id="card-image" style="display:none;">
+
+    <button id="show-answer-btn" onclick="showAnswer()">
+        Show Answer
+    </button>
+
+    <div id="answer-area">
+        <h3>Answer</h3>
+        <p id="answer"></p>
+
+        <button class="correct" onclick="markCorrect()">
+            ✅ I Got It Right
+        </button>
+
+        <button class="incorrect" onclick="markIncorrect()">
+            ❌ I Missed It
+        </button>
+    </div>
+</div>
+
+<div id="stats">
+    Correct: <span id="correct-count">0</span> |
+    Incorrect: <span id="incorrect-count">0</span>
+</div>
+
+<div id="results">
+    <h2>Quiz Finished!</h2>
+    <p>Correct: <span id="final-correct"></span></p>
+    <p>Incorrect: <span id="final-incorrect"></span></p>
+    <br>
+
+    <a href="{{ url_for('home_page') }}">
+        <button>← Back to Home</button>
+    </a>
+</div>
+
+<script>
+const cards = {{ cards|tojson }};
+
+let currentCard = 0;
+let correct = 0;
+let incorrect = 0;
+
+function loadCard() {
+
+    if (currentCard >= cards.length) {
+        finishQuiz();
+        return;
+    }
+
+    const card = cards[currentCard];
+
+    document.getElementById("question").textContent = card[0];
+    document.getElementById("answer").textContent = card[1];
+
+    const image = document.getElementById("card-image");
+
+    if (card[2]) {
+        image.src = "/" + card[2];
+        image.style.display = "block";
+    } else {
+        image.style.display = "none";
+    }
+
+    document.getElementById("answer-area").style.display = "none";
+}
+
+function showAnswer() {
+    document.getElementById("answer-area").style.display = "block";
+}
+
+function markCorrect() {
+    correct++;
+    document.getElementById("correct-count").textContent = correct;
+
+    currentCard++;
+    loadCard();
+}
+
+function markIncorrect() {
+    incorrect++;
+    document.getElementById("incorrect-count").textContent = incorrect;
+
+    currentCard++;
+    loadCard();
+}
+
+function finishQuiz() {
+
+    document.querySelector(".card").style.display = "none";
+
+    document.getElementById("results").style.display = "block";
+
+    document.getElementById("final-correct").textContent = correct;
+    document.getElementById("final-incorrect").textContent = incorrect;
+}
+
+loadCard();
+</script>
+
+{% else %}
+
+<h2>No flashcards found.</h2>
+
+{% endif %}
+
+</body>
+</html>

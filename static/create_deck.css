@@ -1,0 +1,238 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: #f1edf9;
+    font-family: Arial, sans-serif;
+    color: #38245e;
+}
+
+.container {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background-color: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(56, 36, 94, 0.06);
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #504363;
+}
+.flashcard {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px 16px;
+    background-color: #faf8ff;
+    border: 1px solid #e2daef;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.flashcard h2 {
+    grid-column: 1 / -1;
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+
+
+.flashcard label[for^="question"] {
+grid-column: 1;
+grid-row: 2;
+}
+
+.flashcard textarea[name="question"] {
+grid-column: 1;
+grid-row: 3;
+}
+
+.flashcard label[for^="image"] {
+grid-column: 2;
+grid-row: 2;
+}
+
+.flashcard input[name="image"] {
+grid-column: 2;
+grid-row: 3;
+}
+
+.flashcard label[for^="answer"] {
+grid-column: 1 / -1;
+grid-row: 4;
+}
+
+.flashcard textarea[name="answer"] {
+grid-column: 1 / -1;
+grid-row: 5;
+}
+
+label[for="question"] {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#question {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+label[for="image"] {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#image {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+label[for="answer"] {
+    grid-column: 1 / -1;
+    grid-row: 4;
+}
+
+#answer {
+    grid-column: 1 / -1;
+    grid-row: 5;
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd5eb;
+    border-radius: 8px;
+    background-color: white;
+    font-family: inherit;
+    font-size: 15px;
+    color: #38245e;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+input[type="text"]:focus,
+textarea:focus {
+    outline: none;
+    border-color: #9573c5;
+    box-shadow: 0 0 0 3px rgba(149, 115, 197, 0.12);
+}
+
+input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 120px;
+    padding: 16px;
+    border: 2px dashed #cdbbe6;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 12px;
+    color: #827591;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    background-color: #e9dffb;
+    color: #7952b3;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background-color: #ddd0f5;
+}
+
+button {
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button[type="button"] {
+    background-color: transparent;
+    color: #7952b3;
+    border: 2px dashed #a98bd4;
+}
+
+button[type="button"]:hover {
+    background-color: #f1edf9;
+}
+
+button[type="submit"] {
+    background-color: #7952b3;
+    color: white;
+    border: none;
+}
+
+button[type="submit"]:hover {
+    background-color: #65429c;
+}
+
+.error-message {
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 24px auto;
+    }
+
+    form {
+        padding: 16px;
+    }
+
+    .flashcard {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .flashcard > * {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .flashcard {
+        grid-template-columns: 1fr;
+    }
+
+    .flashcard > h2,
+    .flashcard > label[for],
+    .flashcard > textarea[name],
+    .flashcard > input[name] {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}

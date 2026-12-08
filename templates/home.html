@@ -1,11 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home page</title>
+    <title>Notecards Homepage</title>
+    <style>
+        .statBlock {
+            width: 300px;
+            height: 150px;
+            border: 2px solid black;
+            padding: 10px;
+        }
+
+        .testButton {
+            width: 200px;
+            height: 50px;
+            border: 2px solid black;
+            padding: 10px;
+
+            background-color: lightblue;
+        }
+
+        .testButton:hover {
+            background-color: aliceblue;
+        }
+
+        .cardCollection {
+            width: 700px;
+            height: 150px;
+            border: 2px solid black;
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .noteButton {
+            width: 150px;
+            height: 130 px;
+            border: 2px solid black;
+            padding: 10px;
+
+            background-color: pink;
+        }
+
+        .noteButton:hover {
+            background-color: palevioletred;
+        }
+    
+    </style>
 </head>
+
+
 <body>
-    <h1>This is the home page!</h1>
+    <h1>
+        My Cards 
+        <!-- Replace the URL with the new Note Set page when possible, is currently a RickRoll -->
+        <button onclick="window.location.href='/create_deck'">
+             + Add New 
+        </button> 
+    </h1>
+
+    <div class = "cardCollection">
+        <button class = "noteButton" onclick="window.location.href='https://www.youtube.com/watch?v=E4WlUXrJgy4'">Box 1</button>
+    </div>
+
 </body>
+
+<br>
+
+<body>
+    <div class ="statBlock">
+       <h3>Current Stats</h3>
+       Best Subject: <br>
+       Test High Score: <br>
+    </div>
+    <h1><button class = testButton onclick="window.location.href='https://www.youtube.com/watch?v=E4WlUXrJgy4'">Test Me!</button><br></h1>
+</body>
+
+<script>
+
+</script>
+
 </html>
