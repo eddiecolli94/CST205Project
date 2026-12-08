@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 from werkzeug.utils import secure_filename
 import sqlite3
 import os
@@ -145,6 +145,8 @@ def create_deck():
 
         finally:
             connection.close()
+
+        return redirect(url_for("home_page"))
 
     return render_template("create_deck.html")
 
