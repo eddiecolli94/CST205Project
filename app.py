@@ -47,7 +47,7 @@ app = Flask(__name__)
 def home_page():
     return render_template("home.html")
 
-@app.route("/create", methods=["GET", "POST"])
+@app.route("/create_deck", methods=["GET", "POST"])
 def create_deck():
     if request.method == "POST":
 
