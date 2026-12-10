@@ -150,20 +150,145 @@ def create_deck():
 
     return render_template("create_deck.html")
 
-@app.route("/quiz", methods=["GET"])
-def quiz_page():
+#access the edit page for a specific deck
+#since their is only one it should be edit_deck/1
+@app.route("/edit_deck/<int:deck_id>", methods=["GET", "POST"])
+def edit_deck(deck_id):
     connection = sqlite3.connect(decks_db)
+    connection.execute("PRAGMA foreign_keys = ON")
     cursor = connection.cursor()
 
+# requsts the previous cards details
+#user can edit the detail and name of the deck
+    if request.method == "POST":
+        deck_title = request.form.get("deck-title")
+        questions = request.form.getlist("question")
+        answers = request.form.getlist("answer")
+        flashcard_ids = request.form.getlist("flashcard_id")
+        uploaded_images = request.files.getlist("image")
+        delete_cards = request.form.getlist("delete_card")
+
+        if not deck_title or not deck_title.strip():
+            connection.close()
+            return "Deck title is required", 400
+
+        cursor.execute("""
+            SELECT deck_id
+            FROM Decks
+            WHERE title = ? AND deck_id != ?
+        """, (deck_title, deck_id))
+
+        if cursor.fetchone():
+            connection.close()
+            return "A deck with this title already exists", 400
+
+        cursor.execute("""
+            UPDATE Decks
+            SET title = ?
+            WHERE deck_id = ?
+        """, (deck_title, deck_id))
+
+        for i in range(len(flashcard_ids)):
+            card_id = flashcard_ids[i]
+
+            if card_id in delete_cards:
+                cursor.execute("""
+                    DELETE FROM Flashcards
+                    WHERE flashcard_id = ? AND deck_id = ?
+                """, (card_id, deck_id))
+
+            else:
+                question = questions[i]
+                answer = answers[i]
+                image = uploaded_images[i]
+
+                if image and image.filename:
+                    filename = (
+                        str(uuid.uuid4()) + "_" +
+                        secure_filename(image.filename)
+                    )
+
+                 #user can change image in the flashcard 
+                    path = os.path.join("static/uploads", filename)
+                    image.save(path)
+
+                    cursor.execute("""
+                        UPDATE Flashcards
+                        SET question = ?, answer = ?, image = ?
+                        WHERE flashcard_id = ? AND deck_id = ?
+                    """, (
+                        question,
+                        answer,
+                        filename,
+                        card_id,
+                        deck_id
+                    ))
+
+                else:
+                    cursor.execute("""
+                        UPDATE Flashcards
+                        SET question = ?, answer = ?
+                        WHERE flashcard_id = ? AND deck_id = ?
+                    """, (
+                        question,
+                        answer,
+                        card_id,
+                        deck_id
+                    ))
+
+        connection.commit()
+        connection.close()
+
+        return redirect(url_for("home_page"))
+
     cursor.execute("""
-        SELECT question, answer, image
+        SELECT title
+        FROM Decks
+        WHERE deck_id = ?
+    """, (deck_id,))
+
+    deck = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT flashcard_id, question, answer, image
         FROM Flashcards
-    """)
+        WHERE deck_id = ?
+    """, (deck_id,))
 
     cards = cursor.fetchall()
     connection.close()
 
-    return render_template("quiz.html", cards=cards)
+    if not deck:
+        return "Deck not found", 404
+
+    return render_template(
+        "edit_deck.html",
+        deck_id=deck_id,
+        deck_title=deck[0],
+        cards=cards
+    )
+
+
+@app.route("/delete_deck/<int:deck_id>", methods=["POST"])
+def delete_deck(deck_id):
+    connection = sqlite3.connect(decks_db)
+    connection.execute("PRAGMA foreign_keys = ON")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM Flashcards
+        WHERE deck_id = ?
+    """, (deck_id,))
+
+    cursor.execute("""
+        DELETE FROM Decks
+        WHERE deck_id = ?
+    """, (deck_id,))
+
+    connection.commit()
+    connection.close()
+
+    return redirect(url_for("home_page"))
 
 if __name__ == "__main__":
     app.run(debug=True)
