@@ -14,7 +14,8 @@ os.makedirs("static/uploads", exist_ok=True)
 
 cursor.execute("""CREATE TABLE IF NOT EXISTS Decks(
                     deck_id INTEGER PRIMARY KEY,
-                    title TEXT NOT NULL UNIQUE
+                    title TEXT NOT NULL UNIQUE,
+                    high_score INTEGER DEFAULT 0
                 );
 """)
 
@@ -45,7 +46,19 @@ app = Flask(__name__)
 
 @app.route("/", methods=["GET"])
 def home_page():
-    return render_template("home.html")
+    connection = sqlite3.connect(decks_db)
+    cursor = connection.cursor()
+
+    cursor.execute("""
+    SELECT title, high_score
+    FROM Decks
+    ORDER BY high_score DESC
+    LIMIT 1
+    """)
+
+    best_deck = cursor.fetchone()
+    connection.close()
+    return render_template("home.html", best_deck=best_deck)
 
 @app.route("/create_deck", methods=["GET", "POST"])
 def create_deck():
@@ -289,6 +302,63 @@ def delete_deck(deck_id):
     connection.close()
 
     return redirect(url_for("home_page"))
+
+@app.route("/select_deck")
+def select_deck():
+    connection  = sqlite3.connect(decks_db)
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT deck_id, title
+        FROM Decks
+    """)
+
+    decks = cursor.fetchall()
+
+    connection.close()
+
+    return render_template("select_deck.html", decks=decks)
+
+@app.route("/quiz/<int:deck_id>", methods=["GET", "POST"])
+def quiz_page(deck_id):
+    connection = sqlite3.connect(decks_db)
+    cursor = connection.cursor()
+
+    if request.method == "POST":
+        score = int(request.form.get("score"))
+
+        cursor.execute("""
+            SELECT high_score
+            FROM Decks
+            WHERE deck_id = ?
+        """, (deck_id,))
+
+        high_score = cursor.fetchone()[0]
+
+        if score > high_score:
+            cursor.execute("""
+                UPDATE Decks
+                SET high_score = ?
+                WHERE deck_id = ?
+            """, (score, deck_id))
+
+            connection.commit()
+
+        connection.close()
+
+        return redirect(url_for("home_page"))
+
+    cursor.execute("""
+        SELECT question, answer, image
+        FROM Flashcards
+        WHERE deck_id = ?
+    """, (deck_id,))
+
+    cards = cursor.fetchall()
+    connection.close()
+
+    return render_template("quiz.html", cards=cards, deck_id=deck_id)
+
 
 if __name__ == "__main__":
     app.run(debug=True)

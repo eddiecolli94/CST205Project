@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select a Deck of Notecards</title>
+</head>
+<body>
+<h1> Select a Deck of Notecards</h1>
+
+{% for deck in decks %}
+    <div>
+        <a href="{{ url_for('quiz_page', deck_id=deck[0]) }}">
+            <button>{{ deck[1] }}</button>
+        </a>
+    </div>
+{% endfor %}
+</body>
+</html>
