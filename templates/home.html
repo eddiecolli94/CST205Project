@@ -69,10 +69,10 @@
 <body>
     <div class ="statBlock">
        <h3>Current Stats</h3>
-       Best Subject: <br>
-       Test High Score: <br>
+       Best Subject: {{ best_deck[0] if best_deck else "None" }}<br>
+       Test High Score: {{ best_deck[1] if best_deck else 0 }}<br>
     </div>
-    <h1><button class = testButton onclick="window.location.href='https://www.youtube.com/watch?v=E4WlUXrJgy4'">Test Me!</button><br></h1>
+    <h1><button class="testButton" onclick="window.location.href='/select_deck'">Test Me!</button><br></h1>
 </body>
 
 <script>

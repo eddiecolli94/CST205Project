@@ -92,9 +92,13 @@
     <br>
 
     <a href="{{ url_for('home_page') }}">
-        <button>← Back to Home</button>
+        <button onclick="saveAndExit()">← Back to Home</button>
     </a>
 </div>
+
+<form id="score-form" method="POST">
+    <input type="hidden" id="score" name="score">
+</form>
 
 <script>
 const cards = {{ cards|tojson }};
@@ -148,13 +152,15 @@ function markIncorrect() {
 }
 
 function finishQuiz() {
-
     document.querySelector(".card").style.display = "none";
-
     document.getElementById("results").style.display = "block";
-
     document.getElementById("final-correct").textContent = correct;
     document.getElementById("final-incorrect").textContent = incorrect;
+    document.getElementById("score").value = correct;
+}
+
+function saveAndExit() {
+    document.getElementById("score-form").submit();
 }
 
 loadCard();
