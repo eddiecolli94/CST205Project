@@ -60,6 +60,10 @@
 <div class="card">
     <h2 id="question"></h2>
 
+    <button onclick="speakQuestion()">
+        🔊 Listen to Question
+    </button>
+
     <img id="card-image" style="display:none;">
 
     <button id="show-answer-btn" onclick="showAnswer()">
@@ -105,6 +109,11 @@ let correct = 0;
 let incorrect = 0;
 
 function loadCard() {
+    if (currentAudio) {
+        currentAudio.pause();
+        URL.revokeObjectURL(currentAudio.src);
+        currentAudio = null;
+    }
 
     if (currentCard >= cards.length) {
         finishQuiz();
@@ -126,6 +135,55 @@ function loadCard() {
     }
 
     document.getElementById("answer-area").style.display = "none";
+}
+
+let currentAudio = null;
+
+async function speakQuestion(){
+    //stop any audio that is already playing
+    if(currentAudio){
+        currentAudio.pause();
+        currentAudio = null;
+    }
+
+    //get current flashcard question
+    const question = cards[currentCard][0];
+    const cardIndex = currentCard;
+
+    try{
+        //send question to flask
+        const response = await fetch("/text_to_speech", {
+            method: "POST",
+            body: new URLSearchParams({
+                question: question
+            })
+        });
+
+        if(!response.ok){
+            throw new Error("Unable to generate audio");
+        }
+
+        // Receive the generated MP3 audio
+        const audioBlob = await response.blob();
+
+        // Do not play if the user changed flashcards
+        if (cardIndex !== currentCard) {
+            return;
+        }
+
+        const audioUrl = URL.createObjectURL(audioBlob);
+
+        // Play the audio
+        currentAudio = new Audio(audioUrl);
+        currentAudio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+        };
+
+        await currentAudio.play();
+    } catch (error){
+        console.error(error);
+        alert("Unable to play question audio");
+    }
 }
 
 function showAnswer() {
