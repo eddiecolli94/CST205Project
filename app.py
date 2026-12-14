@@ -309,60 +309,75 @@ def delete_deck(deck_id):
 
     return redirect(url_for("home_page"))
 
+# Edward
+# Page where user will select a deck of notecards to test on
 @app.route("/select_deck")
 def select_deck():
+    # connects to the SQLite database file that reads and writes the decks
     connection  = sqlite3.connect(decks_db)
+    # allows us to execute SQL commands on the database
     cursor = connection.cursor()
-
+    # SQL query
     cursor.execute("""
         SELECT deck_id, title
         FROM Decks
     """)
-
+    # runs the query
+    # Here we are creating touples of every deck's id and title and
+    # storing it in a list
     decks = cursor.fetchall()
-
+    # closes our connection to the database
     connection.close()
-
+    # creates the page
     return render_template("select_deck.html", decks=decks)
 
+
+# Edward
+# The quiz page will take the selected deck and 
 @app.route("/quiz/<int:deck_id>", methods=["GET", "POST"])
 def quiz_page(deck_id):
+    # connect to SQLite database file
     connection = sqlite3.connect(decks_db)
+    # allows us to execute SQL commands
     cursor = connection.cursor()
-
+    # This part is for returning the score you got to the home page
     if request.method == "POST":
+        # receive score using Flask and cast to int since we get a character/string
         score = int(request.form.get("score"))
-
+        # SQL query for high scores
         cursor.execute("""
             SELECT high_score
             FROM Decks
             WHERE deck_id = ?
         """, (deck_id,))
-
+        # fetchone grabs the first value which is our high score. 
+        # returns a tuple and we only need the first value. 
         high_score = cursor.fetchone()[0]
-
+        # updates the high score
         if score > high_score:
             cursor.execute("""
                 UPDATE Decks
                 SET high_score = ?
                 WHERE deck_id = ?
             """, (score, deck_id))
-
+            # saves our changes to the database file
             connection.commit()
-
+        # closes the database file
         connection.close()
-
+        # redirects the user back to the home page
         return redirect(url_for("home_page"))
-
+    # query for getting questions out of the deck
     cursor.execute("""
         SELECT question, answer, image
         FROM Flashcards
         WHERE deck_id = ?
     """, (deck_id,))
-
+    # gets all the questions and answers (images not implemented yet) and
+    # stores them in a list
     cards = cursor.fetchall()
+    # close database file
     connection.close()
-
+    # makes the page
     return render_template("quiz.html", cards=cards, deck_id=deck_id)
 
 
