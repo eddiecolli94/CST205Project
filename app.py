@@ -50,15 +50,21 @@ def home_page():
     cursor = connection.cursor()
 
     cursor.execute("""
-    SELECT title, high_score
-    FROM Decks
-    ORDER BY high_score DESC
-    LIMIT 1
+        SELECT deck_id, title
+        FROM Decks
     """)
+    decks = cursor.fetchall()
 
+    cursor.execute(""" 
+        SELECT title, high_score
+        FROM Decks
+        ORDER BY high_score DESC
+        LIMIT 1
+    """)
     best_deck = cursor.fetchone()
+  
     connection.close()
-    return render_template("home.html", best_deck=best_deck)
+    return render_template("home.html", decks=decks, best_deck=best_deck)
 
 @app.route("/create_deck", methods=["GET", "POST"])
 def create_deck():
