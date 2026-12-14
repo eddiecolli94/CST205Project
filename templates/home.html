@@ -59,7 +59,11 @@
     </h1>
 
     <div class = "cardCollection">
-        <button class = "noteButton" onclick="window.location.href='https://www.youtube.com/watch?v=E4WlUXrJgy4'">Box 1</button>
+        {% for deck_id, title in decks %}
+            <button onclick="window.location.href='/edit_deck/{{ deck_id }}'">
+                {{ title }}
+            </button>
+        {% endfor %}
     </div>
 
 </body>
