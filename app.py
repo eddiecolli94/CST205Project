@@ -19,6 +19,16 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS Decks(
                 );
 """)
 
+# Update existing Decks table if high_score is missing
+cursor.execute("PRAGMA table_info(Decks)")
+columns = [column[1] for column in cursor.fetchall()]
+
+if "high_score" not in columns:
+    cursor.execute("""
+        ALTER TABLE Decks
+        ADD COLUMN high_score INTEGER DEFAULT 0
+    """)
+
 cursor.execute("""
             CREATE TABLE IF NOT EXISTS Flashcards(
             flashcard_id INTEGER PRIMARY KEY,
