@@ -1,4 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, send_file
+from gtts import gTTS
+from io import BytesIO
 from werkzeug.utils import secure_filename
 import sqlite3
 import os
@@ -379,6 +381,31 @@ def quiz_page(deck_id):
     connection.close()
     # makes the page
     return render_template("quiz.html", cards=cards, deck_id=deck_id)
+
+@app.route("/text_to_speech", methods=["POST"])
+def text_to_speech():
+    #get question from the quiz page
+    question = request.form.get("question", "").strip()
+
+    if not question:
+        return "No question provided", 400
+
+    try:
+        #convert question into speech
+        tts = gTTS(text=question, lang="en")
+
+        #store audio temp in memory
+        audio = BytesIO()
+        tts.write_to_fp(audio)
+
+        #return to beginning of the audoi
+        audio.seek(0)
+
+        #send the audio to the browser
+        return send_file(audio, mimetype="audio/mpeg")
+    except Exception as e:
+        print("Text to spech error: ", e)
+        return "Unable to generate audio", 500
 
 
 if __name__ == "__main__":
