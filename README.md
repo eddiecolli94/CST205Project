@@ -4,6 +4,12 @@
 A Flask-based flashcard study application
 created for our CST 205 group project.
 
+##Members
+-Edward Collins
+-Lesly Villanueva
+-Jessica Roberts
+-Estrella Ortiz
+
 ## Features (Planned)
 - Create flashcard decks
 - Edit and delete flashcards
